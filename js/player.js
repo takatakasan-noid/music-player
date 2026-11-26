@@ -42,6 +42,7 @@ const RECENT_DAYS = 7;
 
 // ---- 自動振り分けプレイリスト（曲名の先頭で自動分類） ----
 const AUTO_PLAYLISTS = [
+  { key: "duo", name: "DUO", test: (title) => /^DUO/i.test(title) },
   { key: "radio", name: "ラジオ英会話", test: (title) => /^[0-9]/.test(title) },
   { key: "ese", name: "Enjoy Simple English", test: (title) => /^ESE/i.test(title) },
   { key: "bbc", name: "BBC", test: (title) => /^BBC/i.test(title) },
@@ -63,9 +64,12 @@ function computeDisplayedQueue() {
       .sort((a, b) => new Date(b.createdTime) - new Date(a.createdTime));
   }
   if (currentView.type === "auto") {
-    return library
-      .filter((s) => classifyAuto(s).key === currentView.key)
-      .sort((a, b) => new Date(b.createdTime) - new Date(a.createdTime));
+    const songs = library.filter((s) => classifyAuto(s).key === currentView.key);
+    if (currentView.key === "duo") {
+      // DUOはセクション番号順（1-2, 3-4, ...）で並べる
+      return songs.sort((a, b) => a.title.localeCompare(b.title, "ja", { numeric: true }));
+    }
+    return songs.sort((a, b) => new Date(b.createdTime) - new Date(a.createdTime));
   }
   const pl = playlists.find((p) => p.id === currentView.id);
   if (!pl) return [];
