@@ -67,7 +67,11 @@ function computeDisplayedQueue() {
     const songs = library.filter((s) => classifyAuto(s).key === currentView.key);
     if (currentView.key === "duo") {
       // DUOはセクション番号順（1-2, 3-4, ...）で並べる
-      return songs.sort((a, b) => a.title.localeCompare(b.title, "ja", { numeric: true }));
+      const firstNum = (t) => {
+        const m = t.match(/(\d+)/);
+        return m ? parseInt(m[1], 10) : Infinity;
+      };
+      return songs.sort((a, b) => firstNum(a.title) - firstNum(b.title) || a.title.localeCompare(b.title));
     }
     return songs.sort((a, b) => new Date(b.createdTime) - new Date(a.createdTime));
   }
